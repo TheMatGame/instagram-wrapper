@@ -1,0 +1,7 @@
+/* Etapa 5: contenedor de reels/posts bloqueado, sin scroll ni "salto" al siguiente. */
+[data-igw-lock] {
+  overflow-y: hidden !important;
+  scroll-snap-type: none !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-x pinch-zoom !important;
+}

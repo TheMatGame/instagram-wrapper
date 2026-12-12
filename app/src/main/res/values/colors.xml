@@ -1,0 +1,7 @@
+<resources>
+    <color name="nav_bg">#FFFFFF</color>
+    <color name="nav_pill">#EFF1F4</color>
+    <color name="nav_item_selected">#DADEE4</color>
+    <color name="nav_icon">#000000</color>
+    <color name="top_text">#000000</color>
+</resources>

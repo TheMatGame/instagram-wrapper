@@ -1,0 +1,8 @@
+/*
+ * CSS inyectado en cada carga, antes que el de Instagram.
+ * Etapa 1: solo ajustes neutros. Las etapas 2-6 añadirán aquí sus archivos
+ * (p. ej. 20-nav.css, 40-explore.css) en vez de tocar este.
+ */
+
+/* Evita el resaltado azul al tocar, que delata la WebView */
+* { -webkit-tap-highlight-color: transparent; }

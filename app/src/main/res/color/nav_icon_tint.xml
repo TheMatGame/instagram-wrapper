@@ -1,0 +1,4 @@
+<!-- Ya no se usa (sustituido por @color/nav_icon). Se puede borrar. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/nav_icon" />
+</selector>

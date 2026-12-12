@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">Insta Calm</string>
+    <string name="no_app_for_link">No hay ninguna app para abrir este enlace</string>
+    <string name="offline">Sin conexión</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_search">Buscar</string>
+    <string name="nav_messages">Mensajes</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="top_create">Nueva publicación</string>
+    <string name="top_activity">Notificaciones</string>
+    <string name="feed_for_you">Para ti</string>
+    <string name="feed_following">Siguiendo</string>
+    <string name="top_button_not_found">No encuentro ese botón en esta pantalla de Instagram</string>
+</resources>

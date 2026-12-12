@@ -1,0 +1,2 @@
+/* Todo lo que los módulos JS marcan con data-igw-hide desaparece sin dejar hueco. */
+[data-igw-hide] { display: none !important; }
