@@ -1,0 +1,27 @@
+/*
+ * Mejoras 3: pantalla de carga propia (02-loader.js). Mismo fondo que la app (nav_bg) en claro y
+ * oscuro, negro en reels e historias. Opaca al aparecer; se va con un fundido de 220 ms.
+ */
+#igw-loader {
+  position: fixed; inset: 0; z-index: 2147483647;
+  display: none; align-items: center; justify-content: center;
+  background: #FFFFFF; opacity: 1;
+  transition: opacity 220ms ease-out;
+}
+@media (prefers-color-scheme: dark) { #igw-loader { background: #0C1014; } }
+#igw-loader.igw-dark { background: #000; }
+#igw-loader.igw-on, #igw-loader.igw-fade { display: flex; }
+#igw-loader.igw-fade { opacity: 0; pointer-events: none; }
+
+/* Tres puntos suaves; solo aparecen si la espera pasa de ~300 ms */
+#igw-loader .igw-dots { display: flex; gap: 8px; opacity: 0; animation: igw-in 300ms ease 300ms forwards; }
+#igw-loader .igw-dots i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: currentColor; color: #8E8E8E;
+  animation: igw-pulse 1100ms ease-in-out infinite;
+}
+#igw-loader .igw-dots i:nth-child(2) { animation-delay: 160ms; }
+#igw-loader .igw-dots i:nth-child(3) { animation-delay: 320ms; }
+@keyframes igw-in { to { opacity: 1; } }
+@keyframes igw-pulse { 0%, 100% { opacity: .25; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #igw-loader .igw-dots i { animation: none; opacity: .6; } }
