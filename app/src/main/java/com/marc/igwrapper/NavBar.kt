@@ -27,14 +27,17 @@ class NavBar(context: Context, private val onSelect: (Tab) -> Unit) : FrameLayou
     private val buttons = mutableMapOf<Tab, ImageButton>()
 
     init {
-        setBackgroundColor(ContextCompat.getColor(context, R.color.nav_bg))
+        // Fondo transparente: solo la píldora es visible y el contenido se ve por detrás.
+        // Alto total: 6 + (48 + 2·6) + 8 = 74 dp -> el CSS 30-floating.css reserva 74px al final.
         setPadding(dp(16), dp(6), dp(16), dp(8))
+        clipToPadding = false
 
         val pill = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setBackgroundResource(R.drawable.nav_pill_bg)
             setPadding(dp(8), dp(6), dp(8), dp(6))
+            elevation = dp(8).toFloat() // sombra para separarla del contenido de detrás
         }
         val tint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.nav_icon))
 

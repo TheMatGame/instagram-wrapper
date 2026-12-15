@@ -1,0 +1,11 @@
+/*
+ * Barra inferior flotante: la WebView ocupa toda la pantalla y la píldora va encima.
+ * Se añade un hueco invisible de 74px (alto total de la barra, en dp = px CSS) al final de la
+ * página para que lo último del feed/perfil/post pueda subir por encima de la barra.
+ * En las rutas donde la barra se oculta (chats, comentarios, crear, ajustes) no hace falta.
+ */
+html:not([data-igw-nopad]) body::after {
+  content: "";
+  display: block;
+  height: 74px;
+}

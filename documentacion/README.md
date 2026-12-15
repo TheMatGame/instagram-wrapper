@@ -10,8 +10,9 @@ de forma que otra persona pueda replicarlo sin leer todo el código.
 | 2. Barra propia y ocultación de la barra original | [etapa-2-barra-propia.md](etapa-2-barra-propia.md) | Hecha y probada |
 | 3. Feed principal: Opción A, solo seguidos | [etapa-3-feed-seguidos.md](etapa-3-feed-seguidos.md) | Hecha y probada |
 | 4. Explorar | — | No aplica (con la Opción A, Explorar no se modifica) |
-| 5. Bloqueo de scroll en Reels y posts compartidos | [etapa-5-bloqueo-scroll.md](etapa-5-bloqueo-scroll.md) | Hecha, pendiente de probar |
+| 5. Bloqueo de scroll en Reels y posts compartidos | [etapa-5-bloqueo-scroll.md](etapa-5-bloqueo-scroll.md) | Hecha y probada |
 | 6. Ocultación de anuncios | — | Pendiente |
+| Mejoras 1: barra flotante y precarga del feed | [mejoras-1-barra-flotante-y-precarga.md](mejoras-1-barra-flotante-y-precarga.md) | Hecha, pendiente de probar |
 
 ## Mapa rápido del código
 

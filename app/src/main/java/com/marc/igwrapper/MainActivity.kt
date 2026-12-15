@@ -9,6 +9,7 @@ import android.graphics.RectF
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -44,6 +45,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var content: LinearLayout   // WebView + barra propia
     private lateinit var navBar: NavBar
     private var profilePath: String? = null
+    private var imeVisible = false
     private var avatarUrl: String? = null
 
     // Etapa 5: bloqueo nativo del gesto vertical mientras se ve un reel (lo activa 40-lock.js)
@@ -78,12 +80,13 @@ class MainActivity : AppCompatActivity() {
 
         root = FrameLayout(this)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        navBar = NavBar(this, ::onTabSelected)
-        content.addView(navBar, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ))
         root.addView(content, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ))
+        // Barra flotante: encima de la WebView (no le resta espacio), pegada abajo
+        navBar = NavBar(this, ::onTabSelected)
+        root.addView(navBar, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM
         ))
         setContentView(root)
         applyInsets()
@@ -121,8 +124,8 @@ class MainActivity : AppCompatActivity() {
             if (customView == null) v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             else v.setPadding(0, 0, 0, 0)
             // Con el teclado abierto (escribiendo un DM) la barra propia estorba
-            navBar.visibility =
-                if (insets.isVisible(WindowInsetsCompat.Type.ime())) View.GONE else View.VISIBLE
+            imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
+            updateNavVisibility()
             WindowInsetsCompat.CONSUMED
         }
     }
@@ -134,7 +137,7 @@ class MainActivity : AppCompatActivity() {
         webView = WebView(this).apply {
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
-        content.addView(webView, content.indexOfChild(navBar), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        content.addView(webView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         webView.settings.apply {
             javaScriptEnabled = true
@@ -221,6 +224,7 @@ class MainActivity : AppCompatActivity() {
                 ))
                 content.visibility = View.GONE
                 setVideoFullscreen(true)
+                updateNavVisibility()
             }
 
             override fun onHideCustomView() = hideCustomView()
@@ -295,6 +299,7 @@ class MainActivity : AppCompatActivity() {
         customViewCallback = null
         content.visibility = View.VISIBLE
         setVideoFullscreen(false)
+        updateNavVisibility()
     }
 
     private fun setVideoFullscreen(on: Boolean) {
@@ -318,8 +323,24 @@ class MainActivity : AppCompatActivity() {
         updateSelectedTab(uri)
     }
 
+    /**
+     * La barra se oculta con el teclado abierto, en vídeo a pantalla completa y en pantallas con una
+     * caja de texto o botones fijos abajo que taparía (un chat, comentarios, crear, ajustes),
+     * igual que hace la app oficial.
+     */
+    private fun updateNavVisibility(routePath: String? = null) {
+        val path = routePath
+            ?: (if (::webView.isInitialized) webView.url?.let { Uri.parse(it).path } else null)
+            ?: "/"
+        val hiddenByRoute = path.startsWith("/direct/t/") || path.endsWith("/comments/") ||
+            path.startsWith("/create/") || path.startsWith("/accounts/")
+        navBar.visibility =
+            if (customView == null && !imeVisible && !hiddenByRoute) View.VISIBLE else View.GONE
+    }
+
     private fun updateSelectedTab(uri: Uri) {
         val path = uri.path ?: "/"
+        updateNavVisibility(path)
         navBar.select(
             when {
                 path == "/" -> NavBar.Tab.HOME
