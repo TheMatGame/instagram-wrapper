@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     private var imeVisible = false
     private var immersiveContent = false                 // reel o historia a pantalla completa
     private var lightSystemBars = Pair(false, false)     // iconos de las barras del sistema del tema
+    private var defaultOverScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
     private var avatarUrl: String? = null
 
     // Etapa 5: bloqueo nativo del gesto vertical mientras se ve un reel (lo activa 40-lock.js)
@@ -143,6 +144,7 @@ class MainActivity : AppCompatActivity() {
         webView = WebView(this).apply {
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
         }
+        defaultOverScrollMode = webView.overScrollMode
         content.addView(webView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
         webView.settings.apply {
@@ -368,9 +370,23 @@ class MainActivity : AppCompatActivity() {
     private fun isActivity(path: String) =
         path.startsWith("/accounts/activity") || path.startsWith("/notifications")
 
+    /**
+     * Mejoras 2c: en un post, reel o historia sueltos (Etapa 5 oculta lo que venía después) no hay nada
+     * más que ver, pero al deslizar Android hacía la animación de estirar/rebotar la página. Se quita el
+     * efecto de overscroll de la WebView solo ahí. El scroll normal (leer el texto, los comentarios) y los
+     * toques (like, comentar, compartir) no cambian. 54-post.js lo refuerza con overscroll-behavior.
+     */
+    private fun updateOverscroll(path: String) {
+        if (!::webView.isInitialized) return
+        webView.overScrollMode =
+            if (CONTENT_RE.matches(path) || path.startsWith("/stories/")) View.OVER_SCROLL_NEVER
+            else defaultOverScrollMode
+    }
+
     private fun updateSelectedTab(uri: Uri) {
         val path = uri.path ?: "/"
         updateNavVisibility(path)
+        updateOverscroll(path)
         navBar.select(
             when {
                 path == "/" -> NavBar.Tab.HOME
@@ -479,5 +495,7 @@ class MainActivity : AppCompatActivity() {
         private const val TAG = "IgWrapper"
         /** Un reel concreto: /reel/<id>/, /reels/<id>/ (también con /<usuario>/ delante). */
         private val REEL_RE = Regex("""^(/[^/]+)?/(reel|reels)/[^/]+/?$""")
+        /** Un post o reel concreto (misma regla que CONTENT_RE de 40-lock.js). */
+        private val CONTENT_RE = Regex("""^(/[^/]+)?/(p|reel|reels)/[^/]+/?$""")
     }
 }

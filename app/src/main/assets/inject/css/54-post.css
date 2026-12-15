@@ -1,0 +1,6 @@
+/* Mejoras 2c: sin rebote al deslizar en un post/reel/historia suelto (lo marca 54-post.js). */
+html[data-igw-noover],
+html[data-igw-noover] body,
+html[data-igw-noover] main {
+  overscroll-behavior: none !important;
+}

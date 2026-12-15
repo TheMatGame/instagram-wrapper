@@ -74,6 +74,26 @@ historia (`/stories/…`, incluye destacadas):
    `data-igw-fill`). Al salir de la ruta o al girar la pantalla se deshace. Si el visor ya llega abajo no se
    toca nada.
 
+## 2c. Posts sin la animación de rebote
+
+**Problema:** al abrir una publicación desde Buscar (o un DM), lo que venía después está oculto (Etapa 5), así
+que no hay nada más abajo. Aun así, al deslizar, Android hacía la animación de estirar la página al llegar al
+borde, que daba la sensación de que se podía seguir.
+
+**Solución:** quitar el efecto, no el scroll ni los toques.
+
+1. **Kotlin** (`MainActivity.updateOverscroll`): en las rutas de contenido (`/p/`, `/reel/`, `/reels/<id>/`,
+   también con usuario delante) y en `/stories/`, `webView.overScrollMode = OVER_SCROLL_NEVER`. El efecto de
+   estirar/brillo lo pinta la propia WebView y con este modo no lo crea. En el resto de pantallas se restaura el
+   modo original (el feed conserva su efecto al llegar arriba).
+2. **Web** (`54-post.js` + `54-post.css`): en esas rutas se marca `<html data-igw-noover>` y se pone
+   `overscroll-behavior: none` en `html`, `body` y `main`, para que el gesto no se encadene a la página ni rebote.
+
+**Por qué no se bloquea el scroll del todo:** si el post es más alto que la pantalla (foto vertical, texto
+largo) hay que poder bajar para ver los botones, el texto y los comentarios, y la barra flotante tapa los
+últimos 74 px. Al llegar al final, el scroll simplemente se detiene sin animación, que es lo que se buscaba.
+Like, comentar, compartir y el perfil del autor no cambian: no se toca ningún evento táctil.
+
 ## Archivos
 
 | Archivo | Cambio |
@@ -83,6 +103,7 @@ historia (`/stories/…`, incluye destacadas):
 | `MainActivity.kt`, `assets/inject/js/30-floating.js` | 2a: barra visible y pestaña marcada en notificaciones |
 | `MainActivity.kt` (`isImmersiveContent`, `setImmersiveContent`), `js/30-floating.js` | 2b: sin barra ni hueco en reels e historias; fondo negro |
 | `assets/inject/js/52-fullscreen.js` | 2b: el visor llega hasta el borde inferior |
+| `MainActivity.kt` (`updateOverscroll`), `js/54-post.js`, `css/54-post.css` | 2c: sin rebote en posts, reels e historias |
 
 ## Pendiente de verificar en dispositivo
 
@@ -93,3 +114,5 @@ historia (`/stories/…`, incluye destacadas):
 - 2b: en un reel (abierto desde Buscar, un perfil o un enlace) y en una historia no aparece la barra, no queda
   franja vacía abajo y arriba/abajo se ve negro. Al volver, la barra y los colores del tema vuelven.
 - 2b: historias de foto: el ajuste de `52-fullscreen.js` parte de la imagen grande; comprobar que no queda franja.
+- 2c: post abierto desde Buscar: al deslizar hacia abajo (o arriba) en el borde no hay animación; si el post es
+  largo se puede bajar hasta los comentarios; like, comentar y compartir funcionan. En el feed sigue el efecto.
