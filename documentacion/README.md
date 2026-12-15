@@ -15,6 +15,7 @@ de forma que otra persona pueda replicarlo sin leer todo el código.
 | Mejoras 1: barra flotante y precarga del feed | [mejoras-1-barra-flotante-y-precarga.md](mejoras-1-barra-flotante-y-precarga.md) | Hecha, pendiente de probar |
 | Mejoras 2: Inicio sin cabecera, reels/historias a pantalla completa, posts sin rebote, sin aviso de la app | [mejoras-2-pantalla-completa-y-limpieza.md](mejoras-2-pantalla-completa-y-limpieza.md) | Hecha y probada |
 | Mejoras 3: pantalla de carga propia en las transiciones | [mejoras-3-pantalla-de-carga.md](mejoras-3-pantalla-de-carga.md) | Hecha, pendiente de probar |
+| Mejoras 4: icono nuevo de la app (círculo negro con el logo en blanco) | — | Hecha, pendiente de probar |
 
 ## Mapa rápido del código
 
