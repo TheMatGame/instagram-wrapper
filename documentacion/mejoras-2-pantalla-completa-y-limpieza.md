@@ -51,6 +51,29 @@ Se recupera la técnica de la Etapa 2.1 (ya probada en el dispositivo):
   la pestaña del corazón queda marcada.
 - Icono: `ic_nav_activity.xml` (el mismo corazón que se usó en la barra superior de la Etapa 2.1).
 
+## 2b. Reels e historias a pantalla completa, sin la barra nativa
+
+**Antes:** la barra flotante (Mejoras 1) seguía encima de un reel o de una historia.
+
+**Ahora**, en las rutas de reel (`/reel/<id>/`, `/reels/<id>/`, también con `/<usuario>/` delante) y de
+historia (`/stories/…`, incluye destacadas):
+
+1. **Sin barra.** `MainActivity.isImmersiveContent()` se suma a las rutas que ocultan la barra en
+   `updateNavVisibility`. `30-floating.js` aplica la misma regla para no añadir el hueco de 74 px al final de la
+   página (con él, el visor podía desplazarse un poco). Los reels abiertos desde un DM ya iban sin barra
+   (están dentro de `/direct/t/…`).
+2. **Fondo negro tras las barras del sistema.** La app es edge-to-edge y respeta las barras del sistema con
+   padding: esa franja mostraba el color del tema (blanco en modo claro) encima y debajo del vídeo. En estas
+   rutas el `FrameLayout` raíz pasa a negro y los iconos de las barras del sistema a claros
+   (`setImmersiveContent`). Al salir se restaura lo que había (los valores se leen al crear la actividad).
+   No se ocultan la hora ni la batería: los botones de Instagram (cerrar, responder) quedarían debajo.
+3. **Sin franja vacía abajo en la web** (`52-fullscreen.js`). Instagram puede dimensionar el visor como
+   "pantalla menos su barra inferior"; como esa barra está oculta, sobraría una franja. Desde el vídeo o la imagen grande
+   que cruza el centro se sube por los ancestros y, a los que miden al menos media pantalla pero terminan entre
+   8 y 120 px antes del borde, se les alarga la altura hasta abajo (estilo en línea, marcado con
+   `data-igw-fill`). Al salir de la ruta o al girar la pantalla se deshace. Si el visor ya llega abajo no se
+   toca nada.
+
 ## Archivos
 
 | Archivo | Cambio |
@@ -58,6 +81,8 @@ Se recupera la técnica de la Etapa 2.1 (ya probada en el dispositivo):
 | `assets/inject/js/50-home-header.js`, `css/50-home-header.css` | 2a: cabecera de Inicio fuera; acción del corazón |
 | `NavBar.kt`, `res/drawable/ic_nav_activity.xml`, `strings.xml` | 2a: pestaña Notificaciones |
 | `MainActivity.kt`, `assets/inject/js/30-floating.js` | 2a: barra visible y pestaña marcada en notificaciones |
+| `MainActivity.kt` (`isImmersiveContent`, `setImmersiveContent`), `js/30-floating.js` | 2b: sin barra ni hueco en reels e historias; fondo negro |
+| `assets/inject/js/52-fullscreen.js` | 2b: el visor llega hasta el borde inferior |
 
 ## Pendiente de verificar en dispositivo
 
@@ -65,3 +90,6 @@ Se recupera la técnica de la Etapa 2.1 (ya probada en el dispositivo):
 - 2a: el corazón abre las notificaciones, la barra sigue visible y el corazón queda marcado.
 - 2a: si quedara un hueco arriba, inspeccionar con `chrome://inspect` qué lo reserva (un hermano vacío, un
   `padding-top`…) y añadirlo a la detección.
+- 2b: en un reel (abierto desde Buscar, un perfil o un enlace) y en una historia no aparece la barra, no queda
+  franja vacía abajo y arriba/abajo se ve negro. Al volver, la barra y los colores del tema vuelven.
+- 2b: historias de foto: el ajuste de `52-fullscreen.js` parte de la imagen grande; comprobar que no queda franja.

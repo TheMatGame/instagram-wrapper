@@ -5,6 +5,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.graphics.RectF
 import android.net.Uri
 import android.os.Bundle
@@ -46,6 +47,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navBar: NavBar
     private var profilePath: String? = null
     private var imeVisible = false
+    private var immersiveContent = false                 // reel o historia a pantalla completa
+    private var lightSystemBars = Pair(false, false)     // iconos de las barras del sistema del tema
     private var avatarUrl: String? = null
 
     // Etapa 5: bloqueo nativo del gesto vertical mientras se ve un reel (lo activa 40-lock.js)
@@ -89,6 +92,9 @@ class MainActivity : AppCompatActivity() {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM
         ))
         setContentView(root)
+        WindowCompat.getInsetsController(window, window.decorView).let {
+            lightSystemBars = Pair(it.isAppearanceLightStatusBars, it.isAppearanceLightNavigationBars)
+        }
         applyInsets()
 
         injector = ScriptInjector(this)
@@ -332,10 +338,30 @@ class MainActivity : AppCompatActivity() {
         val path = routePath
             ?: (if (::webView.isInitialized) webView.url?.let { Uri.parse(it).path } else null)
             ?: "/"
-        val hiddenByRoute = path.startsWith("/direct/t/") || path.endsWith("/comments/") ||
+        val immersive = isImmersiveContent(path)
+        setImmersiveContent(immersive)
+        val hiddenByRoute = immersive || path.startsWith("/direct/t/") || path.endsWith("/comments/") ||
             path.startsWith("/create/") || (path.startsWith("/accounts/") && !isActivity(path))
         navBar.visibility =
             if (customView == null && !imeVisible && !hiddenByRoute) View.VISIBLE else View.GONE
+    }
+
+    /**
+     * Mejoras 2b: un reel o una historia ocupan toda la pantalla, como en la app oficial: sin barra
+     * (updateNavVisibility) y con fondo negro tras las barras del sistema, con iconos claros, para que
+     * no quede una franja del color del tema arriba y abajo. Misma regla en 30-floating.js.
+     */
+    private fun isImmersiveContent(path: String) =
+        path.startsWith("/stories/") || REEL_RE.matches(path)
+
+    private fun setImmersiveContent(on: Boolean) {
+        if (on == immersiveContent) return
+        immersiveContent = on
+        root.setBackgroundColor(if (on) Color.BLACK else Color.TRANSPARENT) // transparente: fondo del tema
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = if (on) false else lightSystemBars.first
+            isAppearanceLightNavigationBars = if (on) false else lightSystemBars.second
+        }
     }
 
     /** Notificaciones (el corazón de la barra): lleva barra aunque esté bajo /accounts/. */
@@ -449,5 +475,9 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    companion object { private const val TAG = "IgWrapper" }
+    companion object {
+        private const val TAG = "IgWrapper"
+        /** Un reel concreto: /reel/<id>/, /reels/<id>/ (también con /<usuario>/ delante). */
+        private val REEL_RE = Regex("""^(/[^/]+)?/(reel|reels)/[^/]+/?$""")
+    }
 }

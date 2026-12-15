@@ -4,7 +4,8 @@
  */
 (function () {
   function noBar(p) {
-    return p.indexOf('/direct/t/') === 0 || /\/comments\/$/.test(p) ||
+    return p.indexOf('/stories/') === 0 || /^(\/[^\/]+)?\/(reel|reels)\/[^\/]+\/?$/.test(p) || // 2b
+           p.indexOf('/direct/t/') === 0 || /\/comments\/$/.test(p) ||
            p.indexOf('/create/') === 0 ||
            (p.indexOf('/accounts/') === 0 && p.indexOf('/accounts/activity') !== 0);
   }
