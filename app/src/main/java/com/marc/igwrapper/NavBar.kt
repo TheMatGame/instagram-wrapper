@@ -21,6 +21,8 @@ class NavBar(context: Context, private val onSelect: (Tab) -> Unit) : FrameLayou
         HOME("/?variant=following", R.drawable.ic_nav_home, R.string.nav_home),
         MESSAGES("/direct/inbox/", R.drawable.ic_nav_messages, R.string.nav_messages),
         SEARCH("/explore/", R.drawable.ic_nav_search, R.string.nav_search),
+        // Corazón (notificaciones): estaba en la cabecera de Inicio, que ahora se oculta (50-home-header.js)
+        ACTIVITY("activity", R.drawable.ic_nav_activity, R.string.nav_activity),
         PROFILE("profile", R.drawable.ic_nav_profile, R.string.nav_profile),
     }
 

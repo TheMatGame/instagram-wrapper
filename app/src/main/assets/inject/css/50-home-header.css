@@ -1,0 +1,5 @@
+/*
+ * Mejoras 2a: la cabecera de Instagram (y sus huecos) solo se oculta en Inicio. Si Instagram
+ * reutiliza el mismo componente en otras pantallas, ahí sigue visible.
+ */
+html[data-igw-path="/"] [data-igw-hide-home] { display: none !important; }

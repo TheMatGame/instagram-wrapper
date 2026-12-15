@@ -333,10 +333,14 @@ class MainActivity : AppCompatActivity() {
             ?: (if (::webView.isInitialized) webView.url?.let { Uri.parse(it).path } else null)
             ?: "/"
         val hiddenByRoute = path.startsWith("/direct/t/") || path.endsWith("/comments/") ||
-            path.startsWith("/create/") || path.startsWith("/accounts/")
+            path.startsWith("/create/") || (path.startsWith("/accounts/") && !isActivity(path))
         navBar.visibility =
             if (customView == null && !imeVisible && !hiddenByRoute) View.VISIBLE else View.GONE
     }
+
+    /** Notificaciones (el corazón de la barra): lleva barra aunque esté bajo /accounts/. */
+    private fun isActivity(path: String) =
+        path.startsWith("/accounts/activity") || path.startsWith("/notifications")
 
     private fun updateSelectedTab(uri: Uri) {
         val path = uri.path ?: "/"
@@ -346,6 +350,7 @@ class MainActivity : AppCompatActivity() {
                 path == "/" -> NavBar.Tab.HOME
                 path.startsWith("/explore") -> NavBar.Tab.SEARCH
                 path.startsWith("/direct") -> NavBar.Tab.MESSAGES
+                isActivity(path) -> NavBar.Tab.ACTIVITY
                 profilePath != null && path.startsWith(profilePath!!) -> NavBar.Tab.PROFILE
                 else -> null
             }
@@ -388,7 +393,11 @@ class MainActivity : AppCompatActivity() {
             "(function(){if(window.__igw&&__igw.go){__igw.go($target);return 'ok';}return 'no';})()"
         ) { result ->
             if (result != "\"ok\"") {
-                val path = if (tab == NavBar.Tab.PROFILE) profilePath ?: "/" else tab.target
+                val path = when (tab) {
+                    NavBar.Tab.PROFILE -> profilePath ?: "/"
+                    NavBar.Tab.ACTIVITY -> "/accounts/activity/"
+                    else -> tab.target
+                }
                 webView.loadUrl("https://www.instagram.com$path")
             }
         }

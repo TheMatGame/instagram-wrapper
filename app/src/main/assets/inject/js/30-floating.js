@@ -5,7 +5,8 @@
 (function () {
   function noBar(p) {
     return p.indexOf('/direct/t/') === 0 || /\/comments\/$/.test(p) ||
-           p.indexOf('/create/') === 0 || p.indexOf('/accounts/') === 0;
+           p.indexOf('/create/') === 0 ||
+           (p.indexOf('/accounts/') === 0 && p.indexOf('/accounts/activity') !== 0);
   }
   function update() {
     var root = document.documentElement;

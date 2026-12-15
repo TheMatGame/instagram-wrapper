@@ -6,6 +6,7 @@
     <string name="nav_search">Buscar</string>
     <string name="nav_messages">Mensajes</string>
     <string name="nav_profile">Perfil</string>
+    <string name="nav_activity">Notificaciones</string>
     <string name="top_create">Nueva publicación</string>
     <string name="top_activity">Notificaciones</string>
     <string name="feed_for_you">Para ti</string>

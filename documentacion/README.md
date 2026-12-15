@@ -13,6 +13,7 @@ de forma que otra persona pueda replicarlo sin leer todo el código.
 | 5. Bloqueo de scroll en Reels y posts compartidos | [etapa-5-bloqueo-scroll.md](etapa-5-bloqueo-scroll.md) | Hecha y probada |
 | 6. Ocultación de anuncios | — | Pendiente |
 | Mejoras 1: barra flotante y precarga del feed | [mejoras-1-barra-flotante-y-precarga.md](mejoras-1-barra-flotante-y-precarga.md) | Hecha, pendiente de probar |
+| Mejoras 2: Inicio sin cabecera, reels/historias a pantalla completa, posts sin rebote, sin aviso de la app | [mejoras-2-pantalla-completa-y-limpieza.md](mejoras-2-pantalla-completa-y-limpieza.md) | Hecha, pendiente de probar |
 
 ## Mapa rápido del código
 
