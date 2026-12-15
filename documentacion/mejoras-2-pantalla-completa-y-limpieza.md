@@ -94,6 +94,35 @@ largo) hay que poder bajar para ver los botones, el texto y los comentarios, y l
 últimos 74 px. Al llegar al final, el scroll simplemente se detiene sin animación, que es lo que se buscaba.
 Like, comentar, compartir y el perfil del autor no cambian: no se toca ningún evento táctil.
 
+## 2d. Nunca se muestra el aviso de "instala la app"
+
+**Problema:** al entrar en Buscar aparecía un cartel de Instagram web invitando a instalar o abrir la app.
+Quitar la marca `; wv` del user agent (Etapa 1) no lo evita. Se aplica en **todas las pantallas**, no solo en Buscar.
+
+**Detección** (`56-no-app-banner.js`, sin clases, en cada cambio del DOM y de ruta):
+- Enlaces a las tiendas o a la app: `play.google.com`, `apps.apple.com`, `itunes.apple.com`, `intent:`, `instagram:`.
+- Botones o enlaces de 40 caracteres o menos con textos tipo "Abrir app", "Usar la app", "Obtener la app",
+  "Open app", "Get the app", "Abrir Instagram"… (`APP_RE`).
+
+**Qué se hace con cada uno:**
+- **Dentro de un panel** (`role="dialog"`): se pulsa su botón de descartar ("Ahora no", "Not now", "Cerrar",
+  "Seguir en el navegador"…), igual que haría el usuario, para que Instagram cierre el panel y devuelva el scroll.
+  Si no tiene ese botón se oculta el panel. Su raíz bajo `<body>` (con el fondo oscuro) solo se oculta si no es
+  el contenedor de toda la app (si contiene `main`, un `article` o la barra, se oculta solo el panel).
+- **Fuera de un panel** (banner): se sube desde el botón hasta la franja fija/sticky o de ancho completo de 160 px
+  como mucho y se oculta junto con sus huecos (`igw.hideSpacers`). **Protección:** la subida se para antes de un
+  ancestro que contenga un buscador (`input`, `form`, `role="search"`), publicaciones (`article`, `video`) o la
+  barra de navegación. Si no queda ninguna franja segura, se oculta solo el botón. Así, si el "Abrir app" está en
+  la cabecera de Buscar, el buscador sigue ahí.
+
+**Probado fuera del dispositivo** con una página de prueba (Chromium, mismos scripts y un `igw` simulado): un panel
+con "Ahora no" se descarta pulsándolo, un banner fijo arriba se oculta con su hueco, y en una cabecera con buscador
+solo desaparece el botón "Obtener la app".
+
+**Limitación:** como se detecta por JS (no hay forma de seleccionar por texto en CSS), el aviso puede verse un
+instante (hasta 150 ms, el debounce del observer) antes de desaparecer. Si molesta, se puede cachear su selector como
+se hace con la barra de navegación.
+
 ## Archivos
 
 | Archivo | Cambio |
@@ -104,6 +133,7 @@ Like, comentar, compartir y el perfil del autor no cambian: no se toca ningún e
 | `MainActivity.kt` (`isImmersiveContent`, `setImmersiveContent`), `js/30-floating.js` | 2b: sin barra ni hueco en reels e historias; fondo negro |
 | `assets/inject/js/52-fullscreen.js` | 2b: el visor llega hasta el borde inferior |
 | `MainActivity.kt` (`updateOverscroll`), `js/54-post.js`, `css/54-post.css` | 2c: sin rebote en posts, reels e historias |
+| `assets/inject/js/56-no-app-banner.js` | 2d: fuera los avisos de "instala / abre la app" |
 
 ## Pendiente de verificar en dispositivo
 
@@ -116,3 +146,5 @@ Like, comentar, compartir y el perfil del autor no cambian: no se toca ningún e
 - 2b: historias de foto: el ajuste de `52-fullscreen.js` parte de la imagen grande; comprobar que no queda franja.
 - 2c: post abierto desde Buscar: al deslizar hacia abajo (o arriba) en el borde no hay animación; si el post es
   largo se puede bajar hasta los comentarios; like, comentar y compartir funcionan. En el feed sigue el efecto.
+- 2d: al entrar en Buscar no aparece el aviso de la app (ni un instante largo) y el buscador funciona. Si
+  apareciera, inspeccionar su texto y su enlace con `chrome://inspect` y añadirlos a `APP_RE` o a `STORE`.
